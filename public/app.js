@@ -542,7 +542,7 @@ function switchTab(id) {
 /* ── dashboard ───────────────────────────────────────────────────────── */
 
 function sparkline(samples) {
-  if (!samples.length) return `<svg class="spark" viewBox="0 0 100 30" preserveAspectRatio="none"><path d="M0 15 L100 15" stroke="var(--ink)" stroke-width=".6" stroke-dasharray="2 2"/></svg>`;
+  if (!samples.length) return `<svg class="spark" viewBox="0 0 100 30" preserveAspectRatio="none"><path d="M0 15 L100 15" stroke="var(--color-text-primary)" stroke-width=".6" stroke-dasharray="2 2"/></svg>`;
   const points = samples.slice(-40);
   let max = 1;
   for (const p of points) max = Math.max(max, p.up + p.down + (p.tg || 0));
@@ -554,8 +554,8 @@ function sparkline(samples) {
   }).join(' ');
   const area = `${path} L100 30 L0 30 Z`;
   return `<svg class="spark" viewBox="0 0 100 30" preserveAspectRatio="none">
-    <path d="${area}" fill="var(--ink)" opacity=".10"/>
-    <path d="${path}" fill="none" stroke="var(--ink)" stroke-width=".9" vector-effect="non-scaling-stroke"/>
+    <path d="${area}" fill="var(--color-text-primary)" opacity=".10"/>
+    <path d="${path}" fill="none" stroke="var(--color-text-primary)" stroke-width=".9" vector-effect="non-scaling-stroke"/>
   </svg>`;
 }
 
@@ -794,7 +794,7 @@ function renderInboundEditor(ib) {
     return `<p class="hint">${t('این پروتکل پارامتر قابل تنظیمی ندارد.', 'This protocol has no tunable parameters.')}</p>`;
   }
   return `
-    <div class="stack-sm" style="border-top:1px dashed var(--ink);padding-top:9px;margin-top:2px">
+    <div class="stack-sm" style="border-top:1px dashed var(--color-border);padding-top:9px;margin-top:2px">
       ${fields.map((field) => {
         const value = ib.params[field.key] ?? '';
         const label = `<label class="fld-label">${t(esc(field.label.fa), esc(field.label.en))}</label>`;

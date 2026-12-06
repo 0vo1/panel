@@ -76,7 +76,7 @@ html[data-theme="light"]{
 *,*::before,*::after{box-sizing:border-box}
 [hidden]{display:none!important}
 
-html{-webkit-text-size-adjust:100%;background:var(--color-bg)}
+html{-webkit-text-size-adjust:100%;background:var(--color-background)}
 body{
   margin:0;
   background:var(--color-background);

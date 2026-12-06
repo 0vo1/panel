@@ -86,7 +86,7 @@ html[data-lang="fa"] .kpi .lbl{font-family:var(--fa-font);letter-spacing:0;text-
 .qrbox{
   display:inline-flex;align-items:center;justify-content:center;
   padding:8px;border-radius:var(--radius-sm);
-  border:1px solid var(--color-border-strong);background:var(--color-white-soft,#FAFAFA);
+  border:1px solid var(--color-border-strong);background:var(--white-soft);
 }
 html[data-theme="dark"] .qrbox{background:var(--white-soft)}
 .qrbox .qr, .qrbox.qr{line-height:0}
