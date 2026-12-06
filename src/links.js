@@ -6,6 +6,7 @@
 import { describeInbound, edgePath, edgeServiceName } from './catalog.js';
 import { ssServerKey, legacySsPassword } from './config/shared.js';
 import { effectiveEnabled } from './store.js';
+import { WATERMARK } from './env.js';
 
 export function hostFor(inbound, rt) {
   if (inbound.edge === 'http') {
@@ -171,14 +172,12 @@ export function shortFor(inbound) {
   return `${inbound.protocol.toUpperCase()}${tr}${sec}`;
 }
 
-export function labelFor(doc, inbound, user) {
-  const brand = doc.settings.brand || 'NIGHTLINE';
-  const tag = doc.settings.tag || 'Railway';
+export function labelFor(doc, inbound) {
   const core = inbound.core === 'xray' ? 'XRAY' : 'SING';
   const proto = `${inbound.protocol.toUpperCase()}`;
   const tr = inbound.transport && inbound.transport !== 'tcp' ? `·${inbound.transport.toUpperCase()}` : '';
   const sec = inbound.security === 'reality' ? '·REALITY' : '';
-  return `${brand} ${tag} ${core}·${proto}${tr}${sec} · FREE`.replace(/\s+/g, ' ');
+  return `${WATERMARK} · ${core}·${proto}${tr}${sec}`.replace(/\s+/g, ' ');
 }
 
 /** All links for one user, one per enabled inbound. */

@@ -1,5 +1,5 @@
 /**
- * NIGHTLINE · Railway Edition — protocol catalogue
+ * Aral — protocol catalogue
  *
  * Every entry describes one "inbound recipe": which core runs it, which
  * transport + security it speaks and how it can actually reach the internet
@@ -470,7 +470,7 @@ export function describeInbound(inbound) {
     reachable: !preset.udp,
     tier: preset.tier || 'lab',
     reason: preset.udp
-      ? { fa: 'ریلوی پلن رایگان UDP عمومی نمی‌دهد', en: 'Railway free plan exposes no public UDP' }
+      ? { fa: 'ریلوی UDP عمومی نمی‌دهد', en: 'Railway exposes no public UDP' }
       : null,
   };
 }

@@ -1,5 +1,5 @@
 /**
- * NIGHTLINE · Railway Edition — boot guard
+ * Aral — boot guard
  *
  * The panel keeps every user, key and setting inside one JSON file that lives
  * on the Railway volume. Deploying without that volume (or without telling the
@@ -132,7 +132,7 @@ export function requirementBanner(report) {
   const out = [
     '',
     `  ┌${line}┐`,
-    '  │  NIGHTLINE · Railway — REFUSING TO START (configuration)          │',
+    '  │  ARAL — REFUSING TO START (configuration)                          │',
     `  └${line}┘`,
   ];
   for (const item of report.fatal) {

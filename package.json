@@ -1,9 +1,9 @@
 {
-  "name": "nightline-railway",
-  "version": "1.0.5",
+  "name": "aral-panel",
+  "version": "2.0.0",
   "private": true,
   "type": "module",
-  "description": "NIGHTLINE · Railway Edition — multi-core (Xray / sing-box) panel with native Telegram proxy suite for Railway free plan",
+  "description": "Aral — multi-core (Xray / sing-box) panel with a native Telegram proxy suite and VPS deploy support",
   "engines": {
     "node": ">=20"
   },

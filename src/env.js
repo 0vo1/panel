@@ -1,5 +1,5 @@
 /**
- * NIGHTLINE · Railway Edition — runtime environment
+ * Aral — runtime environment
  *
  * Two variables are mandatory on Railway — `PORT` and `DATA_DIR` — and the
  * DATA_DIR must be the mount path of an attached volume. The boot guard
@@ -13,13 +13,22 @@ import { fileURLToPath } from 'node:url';
 export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
 export const APP = {
-  brand: 'NIGHTLINE',
-  tag: 'Railway',
-  version: '1.0.5',
-  edition: 'RAILWAY',
-  repo: 'https://github.com/youdidking/NightLine-Railway',
-  telegram: process.env.NL_TELEGRAM_CONTACT || 'https://t.me/rvivl',
+  brand: 'Aral',
+  tag: '',
+  version: '2.0.0',
+  edition: 'PANEL',
+  repo: 'https://github.com/Aral-Dev',
+  telegram: process.env.NL_TELEGRAM_CONTACT || 'https://t.me/AralDev',
+  channel: 'https://t.me/AralPanel',
+  group: 'https://t.me/Aral_panel',
+  youtube: 'https://youtube.com/@Aral-Dev',
 };
+
+/**
+ * The single watermark used in generated configs and subscriptions:
+ * the panel name plus one globe sticker, nothing else.
+ */
+export const WATERMARK = 'Aral 🌐';
 
 /**
  * Data directory — always the volume.
@@ -35,7 +44,7 @@ function pickDataDir() {
 }
 
 export const DATA_DIR = pickDataDir();
-export const DATA_FILE = path.join(DATA_DIR, 'nightline.json');
+export const DATA_FILE = path.join(DATA_DIR, 'aral.json');
 export const LOG_DIR = path.join(DATA_DIR, 'logs');
 export const STATE_DIR = path.join(DATA_DIR, 'state');
 export const BIN_DIR = process.env.NL_BIN_DIR || path.join(ROOT, 'bin');
@@ -88,7 +97,8 @@ export const BIN = {
 };
 
 export const LIMITS = {
-  maxUsers: Number(process.env.NL_MAX_USERS || 500),
+  // 0 = no cap; set NL_MAX_USERS to impose one
+  maxUsers: Number(process.env.NL_MAX_USERS || 0),
   logLines: Number(process.env.NL_LOG_LINES || 400),
   statsIntervalMs: Number(process.env.NL_STATS_INTERVAL_MS || 20000),
   maxBodyBytes: 256 * 1024,

@@ -1,5 +1,5 @@
 # ============================================================================
-# NIGHTLINE · Railway Edition
+# Aral — container image
 # One container: panel + Xray-core + sing-box + mtg (MTProto proxy)
 #
 # NOTE ON THE BASE IMAGE

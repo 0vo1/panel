@@ -432,7 +432,7 @@ export async function handleApi(ctx) {
 
   /* ── users ─────────────────────────────────────────────────────────── */
   if (route === 'POST /api/users') {
-    if (doc.users.length >= LIMITS.maxUsers) return send(res, 400, { error: 'user limit reached' });
+    if (LIMITS.maxUsers > 0 && doc.users.length >= LIMITS.maxUsers) return send(res, 400, { error: 'user limit reached' });
     const body = await readBody(req);
     const name = String(body.name || '').trim() || `user-${doc.users.length + 1}`;
     const days = Number(body.days || 0);
@@ -736,7 +736,7 @@ export async function handleApi(ctx) {
 
   if (route === 'GET /api/backup') {
     return send(res, 200, exportBackup(), {
-      'Content-Disposition': `attachment; filename="nightline-railway-${new Date().toISOString().slice(0, 10)}.json"`,
+      'Content-Disposition': `attachment; filename="aral-${new Date().toISOString().slice(0, 10)}.json"`,
       'Content-Type': 'application/json; charset=utf-8',
     });
   }
@@ -881,10 +881,12 @@ function handleSubscription({ req, res, url, runtime }) {
     'Content-Type': sub.type,
     'Cache-Control': 'no-store',
     'Subscription-Userinfo': buildUserInfoHeader(user),
-    ...headerSet(doc.settings.brand || APP.brand),
+    ...headerSet(),
   };
   if (url.searchParams.get('download') === '1') {
-    headers['Content-Disposition'] = `attachment; filename="nightline-${user.name}.${format === 'clash' ? 'yaml' : format === 'links' ? 'txt' : 'json'}"`;
+    // header values must stay latin-1, so a Persian user name is folded down
+    const safeName = String(user.name).replace(/[^\w.-]+/g, '_').slice(0, 40) || 'user';
+    headers['Content-Disposition'] = `attachment; filename="aral-${safeName}.${format === 'clash' ? 'yaml' : format === 'links' ? 'txt' : 'json'}"`;
   }
   return send(res, 200, sub.body, headers);
 }

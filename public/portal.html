@@ -4,10 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>NIGHTLINE · اشتراک شما</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23141210'/%3E%3Cpath d='M8 23V9h3l6 8.4V9h3v14h-3l-6-8.4V23z' fill='%23e9e5da'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="/style.css?v=1.0.5">
-<link rel="stylesheet" href="/extra.css?v=1.0.5">
+<meta name="color-scheme" content="light dark">
+<title>Aral — اشتراک شما</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230D0D0D'/%3E%3Ccircle cx='16' cy='16' r='8.5' fill='none' stroke='%23FAFAFA' stroke-width='1.6'/%3E%3Cellipse cx='16' cy='16' rx='3.8' ry='8.5' fill='none' stroke='%23FAFAFA' stroke-width='1.2'/%3E%3Cpath d='M7.5 16h17' stroke='%23FAFAFA' stroke-width='1.2'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="/style.css?v=2.0.0">
+<link rel="stylesheet" href="/extra.css?v=2.0.0">
 <style>
   /* long subscription links must wrap inside the column, never stretch the page */
   .user-links,.link-row{max-width:100%;min-width:0}
@@ -15,48 +16,46 @@
     white-space:normal;overflow:visible;text-overflow:clip;
     overflow-wrap:anywhere;word-break:break-all;min-width:0;
   }
-  .wrap{max-width:var(--maxw,1140px);margin-inline:auto}
+  .link-row{grid-template-columns:auto 1fr auto auto}
+  .portal-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-bottom:14px;margin-bottom:16px;border-bottom:1px solid var(--color-border)}
 </style>
 </head>
 <body>
 <div class="grain" aria-hidden="true"></div>
 <div class="wrap">
-  <header class="masthead">
-    <div class="topline">
-      <span class="tick">SUBSCRIBER VIEW</span>
-      <span class="bar"></span>
+  <header class="portal-head">
+    <div class="brand-row">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="12"/><ellipse cx="16" cy="16" rx="5.4" ry="12"/><path d="M4 16h24"/></svg>
+      </span>
+      <span class="brand-word">ARAL</span>
+      <span class="brand-tag">SUBSCRIBER</span>
+    </div>
+    <div class="auth-tools">
       <button class="sw" id="lang" type="button">EN</button>
       <div class="theme-grp">
-        <button class="sw t-pick" data-th="light" type="button">LIGHT</button>
-        <button class="sw t-pick" data-th="dark" type="button">DARK</button>
+        <button class="sw t-pick" data-th="light" type="button" title="تم روشن"><svg class="ic ic-sm"><use href="#i-sun"/></svg></button>
+        <button class="sw t-pick" data-th="dark" type="button" title="تم دارک"><svg class="ic ic-sm"><use href="#i-moon"/></svg></button>
       </div>
-    </div>
-    <h1 class="mast-title">NIGHTLINE <span class="rail-tag">Railway</span></h1>
-    <div class="subline">
-      <span class="fa">صفحهٔ اختصاصی اشتراک شما — لینک‌ها، حجم و QR</span>
-      <span class="en">Your private subscription page — links, quota and QR</span>
     </div>
   </header>
 
-  <div class="free-ribbon">
-    <span class="fa"><strong>رایگان و غیرقابل فروش</strong> — اگر بابت این سرویس پولی پرداخت کرده‌اید، فریب خورده‌اید.</span>
-    <span class="en"><strong>FREE &amp; NOT FOR SALE</strong> — if you paid for this service you were misled.</span>
-  </div>
-
-  <div id="content" style="margin-top:14px">
+  <div id="content" style="margin-top:4px">
     <div class="card"><p class="kicker">…</p><div class="meter"><i style="width:40%"></i></div></div>
   </div>
 
-  <div class="free-strip" style="margin-top:16px">
-    <svg class="ic ic-sm"><use href="#i-shield"/></svg>
-    <span><strong>100% FREE · NOT FOR SALE</strong> — <span class="fa">این اشتراک رایگان است؛ فروش آن تخلف محسوب می‌شود.</span><span class="en">This subscription is free; selling it is a violation.</span></span>
-  </div>
-
   <footer class="colophon" style="margin-top:22px">
-    <span class="mono">NIGHTLINE · RAILWAY EDITION</span>
+    <span class="colophon-brand">Aral <span class="wm-globe">🌐</span></span>
+    <span class="colophon-links">
+      <a href="https://t.me/AralDev" target="_blank" rel="noopener">t.me/AralDev</a>
+      <a href="https://t.me/AralPanel" target="_blank" rel="noopener">t.me/AralPanel</a>
+      <a href="https://t.me/Aral_panel" target="_blank" rel="noopener">t.me/Aral_panel</a>
+      <a href="https://youtube.com/@Aral-Dev" target="_blank" rel="noopener">youtube.com/@Aral-Dev</a>
+      <a href="https://github.com/Aral-Dev" target="_blank" rel="noopener">github.com/Aral-Dev</a>
+    </span>
   </footer>
 </div>
-<script src="/js/qrcode.js?v=1.0.5"></script>
+<script src="/js/qrcode.js?v=2.0.0"></script>
 <script type="module">
 const token = location.pathname.split('/').filter(Boolean)[1] || '';
 const state = { data: null };
@@ -104,7 +103,7 @@ function render() {
     <div class="cols">
       <div class="card">
         <p class="kicker">${icon('users')}${t('حساب شما', 'YOUR ACCOUNT')}</p>
-        <h2 class="head" style="font-size:26px;margin:0 0 4px">${esc(d.name)}</h2>
+        <h2 class="head" style="font-size:22px;margin:0 0 4px">${esc(d.name)}</h2>
         <div class="chips" style="margin-top:6px">
           <span class="badge ${d.status === 'active' ? 'ok' : 'bad'}">${esc(d.status)}</span>
           <span class="chip">${d.links.length} ${t('لینک', 'LINKS')}</span>
@@ -124,7 +123,7 @@ function render() {
         <p class="hint">${t('آدرس اشتراک را در v2rayNG، Hiddify، sing-box یا Clash اضافه کنید و از منوی خود کلاینت تازه‌سازی کنید.', 'Add the subscription URL in v2rayNG, Hiddify, sing-box or Clash and refresh from the client menu.')}</p>
       </div>
 
-      <div class="card card-subtle">
+      <div class="card card-inset">
         <p class="kicker">${icon('qr')}${t('اسکن سریع', 'SCAN TO IMPORT')}</p>
         <div class="qr-center">
           ${qr(location.origin + '/sub/' + token)}

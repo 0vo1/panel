@@ -1,5 +1,5 @@
 /**
- * NIGHTLINE · Railway Edition — entry point.
+ * Aral — entry point.
  */
 import { ensureDirs, PORT, PANEL_PORTS, PORT_CONFLICT, MUX_PORT, DATA_DIR, BIN, APP, IS_RAILWAY, RAILWAY } from './env.js';
 import { auditEnvironment, requirementBanner } from './guard.js';
@@ -34,7 +34,7 @@ function banner() {
   const facts = runtime.facts();
   const lines = [
     '',
-    '  ███ NIGHTLINE · Railway',
+    '  ███ ARAL',
     `  version ${APP.version} · ${new Date().toISOString()}`,
     `  panel port        : ${boundPanelPorts.join(', ') || PORT}`,
     `  tcp mux port      : ${MUX_PORT}`,
@@ -100,7 +100,7 @@ let shuttingDown = false;
 async function shutdown(signal) {
   if (shuttingDown) return;
   shuttingDown = true;
-  console.log(`\n[nightline] ${signal} received, shutting down…`);
+  console.log(`\n[aral] ${signal} received, shutting down…`);
   for (const srv of servers) { try { srv.close(); } catch { /* ignore */ } }
   try { await runtime.shutdown(); } catch { /* ignore */ }
   setTimeout(() => process.exit(0), 300);

@@ -1,5 +1,5 @@
 /**
- * NIGHTLINE · Railway Edition — panel front-end
+ * Aral — panel front-end
  * Vanilla ES module, no build step, no framework. Every string is dual
  * language (fa/en) and toggled with html[data-lang].
  */
@@ -18,6 +18,7 @@ const S = {
   routing: null,
   rtPreview: null,
   rtFormat: 'server',
+  userQuery: '',
   busy: false,
 };
 
@@ -178,34 +179,50 @@ function renderStatusBar() {
       <span class="s-label">${label}</span>
       <span class="s-value" dir="ltr" title="${esc(String(value || ''))}">${valueHtml(value)}</span>
     </div>`).join('');
-  $('#top-region').textContent = `RAILWAY · ${(st.facts.region || 'auto').toUpperCase()}`;
-  $('#edition').textContent = `EDITION V${st.app.version}`;
-  $('#mode-pill').textContent = `FREE & OPEN · V${st.app.version}`;
-
-  const ticks = [
-    'XRAY + SING-BOX DUAL CORE',
-    'REALITY · XHTTP · ANYTLS',
-    'TELEGRAM MTProto PROXY',
-    'SOCKS5 + HTTP WEB PROXY',
-    'ONE TCP PORT MULTIPLEXER',
-    'RAILWAY FREE PLAN',
-    '100% FREE · NOT FOR SALE',
-  ];
-  $('#ticker-track').innerHTML = [...ticks, ...ticks].map((x) => `<span>${x}</span>`).join('');
+  const where = st.facts.isRailway ? 'RAILWAY' : 'LOCAL';
+  $('#top-region').textContent = `${where} · ${(st.facts.region || 'auto').toUpperCase()}`;
+  $('#edition').textContent = `V${st.app.version}`;
+  $('#mode-pill').textContent = `v${st.app.version}`;
+  const colophonVer = $('#colophon-ver');
+  if (colophonVer) colophonVer.textContent = `v${st.app.version}`;
 }
 
 const TABS = [
-  { id: 'dashboard', icon: 'gauge', fa: 'نمای کلی', en: 'OVERVIEW' },
-  { id: 'easy', icon: 'bolt', fa: 'تنظیم آسان', en: 'EASY SETUP' },
-  { id: 'railynx', icon: 'radar', fa: 'Railynx', en: 'RAILYNX' },
-  { id: 'inbounds', icon: 'layers', fa: 'روش‌ها', en: 'METHODS' },
-  { id: 'users', icon: 'users', fa: 'کاربران', en: 'USERS' },
-  { id: 'delivery', icon: 'send', fa: 'لینک‌ها', en: 'LINKS' },
-  { id: 'routing', icon: 'compass', fa: 'مسیریابی', en: 'ROUTING' },
-  { id: 'telegram', icon: 'telegram', fa: 'تلگرام', en: 'TELEGRAM' },
-  { id: 'cores', icon: 'cpu', fa: 'هسته‌ها', en: 'CORES' },
-  { id: 'settings', icon: 'sliders', fa: 'تنظیمات', en: 'SETTINGS' },
+  { id: 'dashboard', icon: 'gauge', group: 'main', fa: 'نمای کلی', en: 'OVERVIEW' },
+  { id: 'easy', icon: 'bolt', group: 'main', fa: 'تنظیم آسان', en: 'EASY SETUP' },
+  { id: 'railynx', icon: 'radar', group: 'main', fa: 'اسکنر آی‌پی', en: 'IP SCANNER' },
+  { id: 'inbounds', icon: 'layers', group: 'network', fa: 'روش‌ها', en: 'METHODS' },
+  { id: 'users', icon: 'users', group: 'network', fa: 'کاربران', en: 'USERS' },
+  { id: 'delivery', icon: 'send', group: 'network', fa: 'لینک‌ها', en: 'LINKS' },
+  { id: 'routing', icon: 'compass', group: 'system', fa: 'مسیریابی', en: 'ROUTING' },
+  { id: 'telegram', icon: 'telegram', group: 'system', fa: 'تلگرام', en: 'TELEGRAM' },
+  { id: 'cores', icon: 'cpu', group: 'system', fa: 'هسته‌ها', en: 'CORES' },
+  { id: 'settings', icon: 'sliders', group: 'system', fa: 'تنظیمات', en: 'SETTINGS' },
 ];
+
+const NAV_GROUPS = [
+  { id: 'main', fa: 'اصلی', en: 'MAIN' },
+  { id: 'network', fa: 'شبکه', en: 'NETWORK' },
+  { id: 'system', fa: 'سیستم', en: 'SYSTEM' },
+];
+
+// Filled brand marks (drawn like the original monochrome set); everything
+// else stays a 1.9px stroke glyph.
+const BRAND_ICONS = new Set(['github', 'youtube']);
+
+const WM_LINKS = [
+  { href: 'https://t.me/AralDev', ic: 'telegram', label: 't.me/AralDev' },
+  { href: 'https://t.me/AralPanel', ic: 'megaphone', label: 't.me/AralPanel' },
+  { href: 'https://t.me/Aral_panel', ic: 'chat', label: 't.me/Aral_panel' },
+  { href: 'https://youtube.com/@Aral-Dev', ic: 'youtube', label: 'youtube.com/@Aral-Dev' },
+  { href: 'https://github.com/Aral-Dev', ic: 'github', label: 'github.com/Aral-Dev' },
+];
+
+function setPageTitle(id) {
+  const tab = TABS.find((x) => x.id === id);
+  const el = $('#page-title');
+  if (tab && el) el.innerHTML = t(tab.fa, tab.en);
+}
 
 /* ── easy setup ──────────────────────────────────────────────────────── */
 
@@ -386,24 +403,25 @@ function renderRailynx() {
   const defaults = d.defaults || { cidr: '69.46.46.0/24', concurrency: 12 };
 
   pane.innerHTML = `
-  <div class="credit-card" style="margin:0 0 14px">
-    <div class="who">
-      <b>${t('اعتبار Railynx', 'Railynx credits')}</b>
-      <span>${t('روش اسکن آی‌پی تمیز و منطق سه‌پروبی، ساختهٔ CuteMeowl است.', 'The clean-IP scan method and the three-probe logic are by CuteMeowl.')}</span>
+  <div class="card" style="margin-bottom:14px">
+    <div class="spread">
+      <div>
+        <p class="kicker" style="margin:0">${icon('radar')}${t('اسکن آی‌پی تمیز', 'CLEAN-IP SCANNER')}</p>
+        <p class="hint" style="margin:4px 0 0">${t('رنج آی‌پی را می‌گردد و فقط آدرس‌هایی را نگه می‌دارد که سه پروب پشت‌سرهم را با پاسخ ۲۰۴ رد می‌کنند؛ بقیهٔ لینک دست‌نخورده می‌ماند و فقط میزبان عوض می‌شود.', 'Sweeps a CIDR range and keeps only addresses that pass three consecutive probes with a 204 answer; the rest of the link stays identical and only the host changes.')}</p>
+      </div>
+      <span class="mono" style="font-size:9.5px;color:var(--color-text-muted)">${esc(d.mode === 'full' ? 'MODE · FULL' : d.mode === 'ping' ? 'MODE · PING' : 'IDLE')}</span>
     </div>
-    <div class="links">
-      <a class="repo-chip" href="https://github.com/CuteMeowl" target="_blank" rel="noopener">
-        <svg class="ic ic-sm ic-brand"><use href="#i-github"/></svg>CuteMeowl
-      </a>
-      <a class="repo-chip" href="https://t.me/arblant" target="_blank" rel="noopener">
-        <svg class="ic ic-sm ic-brand"><use href="#i-telegram"/></svg>@arblant
-      </a>
+    <div class="kpi-grid" style="margin:12px 0 0">
+      <div class="kpi"><p class="lbl">${icon('radar', 'ic ic-sm')}${t('بررسی‌شده', 'CHECKED')}</p><span class="val">${d.checked || 0}</span><span class="sub">${d.total ? `${d.total} ${t('کاندید', 'candidates')}` : '—'}</span></div>
+      <div class="kpi"><p class="lbl">${icon('check', 'ic ic-sm')}${t('سالم', 'ALIVE')}</p><span class="val">${d.alive || 0}</span><span class="sub">${d.failed || 0} ${t('رد شده', 'dropped')}</span></div>
+      <div class="kpi"><p class="lbl">${icon('clock', 'ic ic-sm')}${t('بهترین تأخیر', 'BEST LATENCY')}</p><span class="val">${d.results && d.results.length ? `${d.results[0].latency} ms` : '—'}</span><span class="sub">${t('کمترین', 'lowest')}</span></div>
+      <div class="kpi"><p class="lbl">${icon('pulse', 'ic ic-sm')}${t('زمان', 'ELAPSED')}</p><span class="val">${elapsed.toFixed(0)}s</span><span class="sub">${esc(d.cidr || defaults.cidr)}</span></div>
     </div>
   </div>
 
   <div class="cols">
     <div class="card">
-      <p class="kicker">${icon('radar')}${t('Railynx · اسکنر آی‌پی تمیز ریلوی', 'RAILYNX · RAILWAY CLEAN-IP SCANNER')}</p>
+      <p class="kicker">${icon('radar')}${t('پارامترهای اسکن', 'SCAN PARAMETERS')}</p>
       <p class="lede">${t(
         'یک لینک VLESS می‌گیرد، رنج آی‌پی را می‌گردد و آی‌پی‌های تمیز را بر اساس تأخیر مرتب می‌کند. برای لینک‌های WebSocket سه پروب کامل (TLS + WS + VLESS + پاسخ ۲۰۴) اجرا می‌شود؛ بقیهٔ لینک‌ها تأخیر TLS می‌گیرند. فقط آدرس عوض می‌شود؛ بقیهٔ لینک دست‌نخورده می‌ماند.',
         'Takes a VLESS link, sweeps a CIDR block and sorts the clean addresses by latency. WebSocket links get three full probes (TLS + WS + VLESS + 204); other links get a TLS latency. Only the address changes; everything else stays identical.',
@@ -496,16 +514,21 @@ function renderNav() {
     users: st.users.length,
     telegram: [st.telegram.mtproto.enabled, st.telegram.socks.enabled, st.telegram.http.enabled].filter(Boolean).length,
   };
-  $('#nav').innerHTML = TABS.map((tab) => `
-    <button class="tab-btn ${S.tab === tab.id ? 'active' : ''}" data-act="tab" data-arg="${tab.id}" type="button">
-      <span class="tab-lbl">${icon(tab.icon, 'ic ic-sm')}${t(tab.fa, tab.en)}</span>
-      ${counts[tab.id] !== undefined ? `<span class="tnum">${counts[tab.id]}</span>` : ''}
-    </button>`).join('');
+  $('#nav').innerHTML = NAV_GROUPS.map((group) => `
+    <div class="nav-group">
+      <span class="nav-group-label">${t(group.fa, group.en)}</span>
+      ${TABS.filter((tab) => tab.group === group.id).map((tab) => `
+        <button class="tab-btn ${S.tab === tab.id ? 'active' : ''}" data-act="tab" data-arg="${tab.id}" type="button">
+          <span class="tab-lbl">${icon(tab.icon, 'ic ic-sm')}${t(tab.fa, tab.en)}</span>
+          ${counts[tab.id] !== undefined ? `<span class="tnum">${counts[tab.id]}</span>` : ''}
+        </button>`).join('')}
+    </div>`).join('');
 }
 
 function switchTab(id) {
   S.tab = id;
   S.editing = null;
+  setPageTitle(id);
   $$('.tab-pane').forEach((pane) => { pane.hidden = pane.dataset.pane !== id; });
   renderNav();
   renderPane(id);
@@ -556,7 +579,7 @@ function renderDashboard() {
     ${hostsAlertHtml()}
     ${updateBannerHtml()}
     <div class="kpi-grid">
-      ${kpi(t('کاربران فعال', 'ACTIVE USERS'), `${activeUsers}/${st.users.length}`, `${st.limits.maxUsers} max`, 'users')}
+      ${kpi(t('کاربران فعال', 'ACTIVE USERS'), `${activeUsers}/${st.users.length}`, `${st.limits.maxUsers > 0 ? `${st.limits.maxUsers} max` : 'unlimited'}`, 'users')}
       ${kpi(t('اینباند فعال', 'LIVE INBOUNDS'), String(st.inbounds.filter((i) => i.enabled).length), `${st.inbounds.length} installed`, 'layers')}
       ${kpi(t('ترافیک هسته', 'CORE TRAFFIC'), fmtBytes(totalUp + totalDown), `↑${fmtBytes(totalUp)} ↓${fmtBytes(totalDown)}`, 'traffic')}
       ${kpi(t('ترافیک پروکسی تلگرام', 'TELEGRAM TRAFFIC'), fmtBytes(tgTraffic), `${mux.total} conns`, 'telegram')}
@@ -615,15 +638,13 @@ function renderDashboard() {
     ${freeStrip()}`;
 }
 
-function freeStrip(extraFa = '', extraEn = '') {
+function freeStrip() {
   return `
-    <div class="free-strip">
-      ${icon('shield', 'ic ic-sm')}
-      <span><strong>${t('رایگان و غیرقابل فروش', 'FREE &amp; NOT FOR SALE')}</strong> — ${t(
-        'این پنل نرم‌افزار آزاد است؛ فروش سورس، پنل یا لینک ساخته‌شده با آن ممنوع است.',
-        'open-source software; selling the source, the panel or links built with it is prohibited.',
-      )}${extraFa ? ' ' + extraFa : ''}${extraEn ? ' ' + extraEn : ''}</span>
-      <span class="mono">NIGHTLINE · RAILWAY</span>
+    <div class="wm-strip">
+      <span class="wm-brand">Aral <span class="wm-globe">🌐</span></span>
+      <span class="wm-sep"></span>
+      ${WM_LINKS.map((l) => `<a href="${l.href}" target="_blank" rel="noopener">
+        <svg class="ic ic-sm${BRAND_ICONS.has(l.ic) ? ' ic-brand' : ''}"><use href="#i-${l.ic}"/></svg>${l.label}</a>`).join('')}
     </div>`;
 }
 
@@ -805,63 +826,191 @@ function userStatusBadge(user) {
   return `<span class="badge ${cls}">${label}</span>`;
 }
 
+function userUsagePercent(user) {
+  const quota = user.quotaBytes || 0;
+  return quota ? Math.min(100, Math.round((user.usage.total / quota) * 100)) : 0;
+}
+
+function userRow(user) {
+  const quota = user.quotaBytes || 0;
+  const percent = userUsagePercent(user);
+  return `
+    <tr data-user-row="${user.id}">
+      <td>
+        <div class="usr-name">${esc(user.name)} ${userStatusBadge(user)}</div>
+        <div class="usr-sub"><span class="mono">${esc(user.id)}</span>${user.note ? ` · ${esc(user.note)}` : ''}</div>
+      </td>
+      <td>
+        <div class="usg">
+          <span class="usg-val tnum">${fmtBytes(user.usage.total)}${quota ? ` / ${fmtBytes(quota)}` : ''}</span>
+          <div class="meter ${percent > 85 ? 'warn' : ''}"><i style="width:${percent}%"></i></div>
+        </div>
+      </td>
+      <td class="mono">${fmtDate(user.expiresAt)}</td>
+      <td class="mono">${user.ipLimit ? esc(user.ipLimit) : '∞'}</td>
+      <td class="mono">${user.links.length}</td>
+      <td>
+        <div class="usr-acts">
+          <button class="mini" data-act="edit-user" data-arg="${user.id}" type="button" title="${esc(tt('تنظیمات کاربر', 'User settings'))}">${icon('user-cog', 'ic ic-sm')}</button>
+          <button class="mini" data-act="show-links" data-arg="${user.id}" type="button" title="${esc(tt('لینک‌ها و QR', 'Links and QR'))}">${icon('link', 'ic ic-sm')}</button>
+          <button class="mini" data-act="toggle-user" data-arg="${user.id}" data-value="${user.enabled ? '0' : '1'}" type="button" title="${esc(user.enabled ? tt('غیرفعال کردن', 'Disable') : tt('فعال کردن', 'Enable'))}">${icon(user.enabled ? 'ban' : 'check', 'ic ic-sm')}</button>
+          <button class="mini" data-act="rotate-user" data-arg="${user.id}" type="button" title="${esc(tt('تعویض کلید', 'Rotate keys'))}">${icon('key', 'ic ic-sm')}</button>
+          <button class="mini" data-act="del-user" data-arg="${user.id}" type="button" title="${esc(tt('حذف کاربر', 'Delete user'))}">${icon('trash', 'ic ic-sm')}</button>
+        </div>
+      </td>
+    </tr>`;
+}
+
 function renderUsers() {
   const st = S.state;
-  const cards = st.users.map((user) => {
-    const quota = user.quotaBytes || 0;
-    const percent = quota ? Math.min(100, Math.round((user.usage.total / quota) * 100)) : 0;
-    return `
-      <div class="user-card">
-        <div class="user-head">
-          <span class="user-name">${icon('users', 'ic')}${esc(user.name)} ${userStatusBadge(user)}</span>
-          <span class="mono" style="font-size:10.5px;opacity:.7">${esc(user.id)} · ${user.links.length} ${t('لینک', 'LINKS')}</span>
-        </div>
-        <div class="user-meta">
-          <div><span>${t('مصرف', 'USAGE')}</span><b>${fmtBytes(user.usage.total)}</b></div>
-          <div><span>${t('سهمیه', 'QUOTA')}</span><b>${quota ? fmtBytes(quota) : '∞'}</b></div>
-          <div><span>${t('انقضا', 'EXPIRES')}</span><b>${fmtDate(user.expiresAt)}</b></div>
-          <div><span>${t('آخرین فعالیت', 'LAST SEEN')}</span><b>${user.lastSeen ? relTime(user.lastSeen) : '—'}</b></div>
-        </div>
-        ${quota ? `<div class="meter ${percent > 85 ? 'warn' : ''}"><i style="width:${percent}%"></i></div>` : ''}
-        <div class="actions" style="margin-top:2px">
-          <button class="btn sm-btn" data-act="show-links" data-arg="${user.id}" type="button">${icon('link', 'ic ic-sm')}${t('لینک‌ها و QR', 'LINKS & QR')}</button>
-          <button class="btn sm-btn ghost" data-act="toggle-user" data-arg="${user.id}" data-value="${user.enabled ? '0' : '1'}" type="button">
-            ${icon(user.enabled ? 'ban' : 'check', 'ic ic-sm')}${user.enabled ? t('غیرفعال', 'DISABLE') : t('فعال', 'ENABLE')}
-          </button>
-          <button class="btn sm-btn ghost" data-act="reset-user" data-arg="${user.id}" type="button">${icon('refresh', 'ic ic-sm')}${t('صفر کردن مصرف', 'RESET USAGE')}</button>
-          <button class="btn sm-btn ghost" data-act="rotate-user" data-arg="${user.id}" type="button">${icon('key', 'ic ic-sm')}${t('تعویض کلید', 'ROTATE')}</button>
-          <button class="btn sm-btn danger" data-act="del-user" data-arg="${user.id}" type="button">${icon('trash', 'ic ic-sm')}</button>
-        </div>
-      </div>`;
-  }).join('');
+  const q = String(S.userQuery || '').trim().toLowerCase();
+  const list = st.users.filter((u) => !q
+    || u.name.toLowerCase().includes(q)
+    || u.id.includes(q)
+    || String(u.note || '').toLowerCase().includes(q));
+  const active = st.users.filter((u) => u.status === 'active').length;
+  const limited = st.users.filter((u) => u.status === 'quota' || u.status === 'expired').length;
+  const totalTraffic = st.users.reduce((sum, u) => sum + u.usage.total, 0);
 
   $('#pane-users').innerHTML = `
-    <div class="stack">
-      <div class="card">
-        <p class="kicker">${icon('plus')}${t('کاربر جدید', 'NEW SUBSCRIBER')}</p>
-        <div class="field-grid">
-          <div><label class="fld-label">${t('نام', 'NAME')}</label><input type="text" class="fa-inp" id="nu-name" placeholder="ali"></div>
-          <div><label class="fld-label">${t('حجم (GB)', 'QUOTA (GB)')}</label><input type="number" id="nu-quota" min="0" step="1" placeholder="0 = ∞"></div>
-          <div><label class="fld-label">${t('روز اعتبار', 'DAYS')}</label><input type="number" id="nu-days" min="0" step="1" placeholder="0 = ∞"></div>
-          <div><label class="fld-label">${t('محدودیت IP', 'IP LIMIT')}</label><input type="number" id="nu-ip" min="0" step="1" placeholder="0 = ∞"></div>
-          <div class="field-full"><label class="fld-label">${t('یادداشت', 'NOTE')}</label><input type="text" class="fa-inp" id="nu-note"></div>
+    <div class="u-stat-grid">
+      <div class="u-stat"><b class="tnum">${st.users.length}</b><span>${t('کل کاربران', 'TOTAL USERS')}</span></div>
+      <div class="u-stat"><b class="tnum">${active}</b><span>${t('فعال', 'ACTIVE')}</span></div>
+      <div class="u-stat"><b class="tnum">${limited}</b><span>${t('محدود یا منقضی', 'LIMITED / EXPIRED')}</span></div>
+      <div class="u-stat"><b class="tnum">${fmtBytes(totalTraffic)}</b><span>${t('ترافیک کل', 'TOTAL TRAFFIC')}</span></div>
+    </div>
+
+    <div class="card">
+      <div class="user-toolbar">
+        <div class="u-search">
+          ${icon('search', 'ic ic-sm')}
+          <input type="search" id="usr-search" autocomplete="off" dir="auto"
+            value="${esc(S.userQuery || '')}"
+            placeholder="${esc(tt('جستجوی نام، شناسه یا یادداشت…', 'Search name, id or note…'))}">
         </div>
-        <div class="actions">
-          <button class="btn primary" data-act="create-user" type="button">${icon('plus', 'ic ic-sm')}${t('ساخت کاربر', 'CREATE USER')}</button>
+        <div class="row">
+          <button class="btn primary sm-btn" data-act="user-new" type="button">${icon('plus', 'ic ic-sm')}${t('کاربر جدید', 'NEW USER')}</button>
+          <button class="btn sm-btn ghost" data-act="tab" data-arg="delivery" type="button">${icon('send', 'ic ic-sm')}${t('تحویل لینک‌ها', 'DELIVERY')}</button>
         </div>
-        <p class="hint">${t('هر کاربر به‌صورت خودکار در همهٔ اینباندهای فعال با کلید اختصاصی (UUID، رمز، کلید SS-2022) ثبت می‌شود.', 'Every user is automatically provisioned on all enabled inbounds with a unique UUID, password and SS-2022 key.')}</p>
+      </div>
+
+      ${list.length ? `
+        <div class="tbl-wrap">
+          <table class="tbl usr-table">
+            <thead><tr>
+              <th>${t('کاربر', 'USER')}</th>
+              <th>${t('مصرف', 'USAGE')}</th>
+              <th>${t('انقضا', 'EXPIRES')}</th>
+              <th>IP</th>
+              <th>${t('لینک', 'LINKS')}</th>
+              <th></th>
+            </tr></thead>
+            <tbody>${list.map(userRow).join('')}</tbody>
+          </table>
+        </div>` : `<div class="empty-state">${t(
+          st.users.length ? 'کاربری با این جستجو پیدا نشد.' : 'هنوز کاربری ساخته نشده است. با «کاربر جدید» شروع کنید.',
+          st.users.length ? 'No user matches this search.' : 'No subscribers yet — start with “New user”.',
+        )}</div>`}
+    </div>
+
+    <div class="cols" style="margin-top:14px">
+      <div class="card card-inset">
+        <p class="kicker">${icon('info')}${t('قواعد شمارش و دسترسی', 'ACCOUNTING RULES')}</p>
+        <ul class="check-list one-col">
+          <li class="chk">${icon('traffic', 'ic ic-sm')}${t('حجم هر کاربر از شمارندهٔ Xray خوانده می‌شود (هر ۲۰ ثانیه).', 'Per-user volume is read from Xray counters every 20 s.')}</li>
+          <li class="chk">${icon('clock', 'ic ic-sm')}${t('با رسیدن به سهمیه یا تاریخ انقضا، کاربر خودکار از همهٔ کانفیگ‌ها حذف می‌شود.', 'On quota or expiry the user is removed from every live config automatically.')}</li>
+          <li class="chk">${icon('key', 'ic ic-sm')}${t('تعویض کلید، همهٔ لینک‌های قبلی را برای همیشه باطل می‌کند.', 'Rotating keys invalidates every previous link instantly.')}</li>
+        </ul>
+      </div>
+      <div class="card card-inset">
+        <p class="kicker">${icon('user-cog')}${t('مدیریت هر کاربر', 'PER-USER CONTROL')}</p>
+        <p class="hint" style="margin:0 0 8px">${t('آیکون تنظیمات هر ردیف، پنل اختصاصی همان کاربر را باز می‌کند: نام و یادداشت، سهمیه، روزهای اعتبار، محدودیت IP، کلیدها و همهٔ فرمت‌های تحویل — همه در یک جا.', 'The settings icon on each row opens that user’s own panel: name and note, quota, validity days, IP limit, keys and every delivery format — in one place.')}</p>
+        <div class="chips">
+          <span class="chip">${t('سهمیه', 'QUOTA')}</span>
+          <span class="chip">${t('انقضا', 'EXPIRY')}</span>
+          <span class="chip">${t('محدودیت IP', 'IP LIMIT')}</span>
+          <span class="chip">${t('کلید اختصاصی', 'OWN KEYS')}</span>
+          <span class="chip">${t('QR و اشتراک', 'QR & SUB')}</span>
+        </div>
       </div>
     </div>
-    <div class="user-list">${cards || `<p class="hint">${t('هنوز کاربری ساخته نشده است.', 'No subscribers yet.')}</p>`}</div>
-      <div class="card card-subtle">
-        <p class="kicker">${icon('info')}${t('قواعد شمارش', 'ACCOUNTING RULES')}</p>
-        <ul class="check-list" style="grid-template-columns:1fr">
-          <li class="chk">${icon('traffic', 'ic ic-sm')}${t('حجم هر کاربر از شمارندهٔ Xray خوانده می‌شود (هر ۲۰ ثانیه).', 'Per-user volume is read from Xray counters every 20 s.')}</li>
-          <li class="chk">${icon('clock', 'ic ic-sm')}${t('با رسیدن به سهمیه یا تاریخ انقضا، کاربر خودکار از همهٔ کانفیگ‌ها حذف می‌شود.', 'On quota/expiry the user is removed from every live config automatically.')}</li>
-          <li class="chk">${icon('key', 'ic ic-sm')}${t('تعویض کلید، لینک‌های قبلی را برای همیشه باطل می‌کند.', 'Rotating keys invalidates every previous link instantly.')}</li>
-        </ul>
-
     ${freeStrip()}`;
+}
+
+function openUserNew() {
+  openModal(`${icon('plus', 'ic ic-sm')} ${t('کاربر جدید', 'NEW USER')}`, `
+    <p class="hint" style="margin:0 0 10px">${t('هر کاربر به‌صورت خودکار در همهٔ اینباندهای فعال با کلید اختصاصی (UUID، رمز، کلید SS-2022) ثبت می‌شود.', 'Every user is provisioned automatically on all enabled inbounds with a unique UUID, password and SS-2022 key.')}</p>
+    <div class="field-grid">
+      <div class="field-full"><label class="fld-label">${t('نام', 'NAME')}</label><input type="text" class="fa-inp" id="nu-name" placeholder="ali"></div>
+      <div><label class="fld-label">${t('حجم (GB)', 'QUOTA (GB)')}</label><input type="number" id="nu-quota" min="0" step="1" placeholder="0 = ∞"></div>
+      <div><label class="fld-label">${t('روز اعتبار', 'DAYS')}</label><input type="number" id="nu-days" min="0" step="1" placeholder="0 = ∞"></div>
+      <div><label class="fld-label">${t('محدودیت IP', 'IP LIMIT')}</label><input type="number" id="nu-ip" min="0" step="1" placeholder="0 = ∞"></div>
+      <div><label class="fld-label">${t('یادداشت', 'NOTE')}</label><input type="text" class="fa-inp" id="nu-note"></div>
+    </div>
+    <div class="actions">
+      <button class="btn primary" data-act="create-user" type="button">${icon('plus', 'ic ic-sm')}${t('ساخت کاربر', 'CREATE USER')}</button>
+      <button class="btn ghost" data-act="modal-close" type="button">${t('بستن', 'CLOSE')}</button>
+    </div>`, true);
+}
+
+function openUserEdit(userId) {
+  const user = (S.state.users || []).find((u) => u.id === userId);
+  if (!user) return;
+  const quota = user.quotaBytes || 0;
+  const percent = userUsagePercent(user);
+  const daysLeft = user.expiresAt ? Math.max(0, Math.ceil((user.expiresAt - Date.now()) / 86400000)) : '';
+  openModal(`${esc(user.name)}`, `
+    <div class="u-detail-head">
+      <span class="u-name">${esc(user.name)}</span>
+      <span class="row">${userStatusBadge(user)}<span class="mono muted" style="font-size:10px">${esc(user.id)}</span></span>
+    </div>
+
+    <div class="u-sec">
+      <p class="kicker">${icon('user-cog')}${t('تنظیمات کاربر', 'USER SETTINGS')}</p>
+      <div class="field-grid">
+        <div><label class="fld-label">${t('نام', 'NAME')}</label><input type="text" class="fa-inp" id="ue-name" value="${esc(user.name)}"></div>
+        <div><label class="fld-label">${t('یادداشت', 'NOTE')}</label><input type="text" class="fa-inp" id="ue-note" value="${esc(user.note || '')}"></div>
+        <div><label class="fld-label">${t('سهمیه (GB) — خالی یعنی بدون تغییر', 'QUOTA (GB) — empty keeps current')}</label><input type="number" id="ue-quota" min="0" step="1" value="${user.quotaGb ? esc(user.quotaGb) : ''}" placeholder="0 = ∞"></div>
+        <div><label class="fld-label">${t('روز اعتبار — خالی یعنی بدون تغییر', 'DAYS — empty keeps current')}</label><input type="number" id="ue-days" min="0" step="1" value="${esc(daysLeft)}" placeholder="0 = ∞"></div>
+        <div><label class="fld-label">${t('محدودیت IP', 'IP LIMIT')}</label><input type="number" id="ue-ip" min="0" step="1" value="${user.ipLimit || 0}"></div>
+        <div class="field-full">
+          <div class="meter ${percent > 85 ? 'warn' : ''}"><i style="width:${percent}%"></i></div>
+          <p class="hint" style="margin:4px 0 0">${fmtBytes(user.usage.total)} ${t('مصرف‌شده از', 'used of')} ${quota ? fmtBytes(quota) : '∞'} · ${user.links.length} ${t('لینک فعال', 'active links')}</p>
+        </div>
+      </div>
+      <div class="actions">
+        <button class="btn primary sm-btn" data-act="save-user" data-arg="${user.id}" type="button">${icon('save', 'ic ic-sm')}${t('ذخیره تغییرات', 'SAVE CHANGES')}</button>
+        <button class="btn sm-btn ghost" data-act="reset-user" data-arg="${user.id}" type="button">${icon('refresh', 'ic ic-sm')}${t('صفر کردن مصرف', 'RESET USAGE')}</button>
+        <button class="btn sm-btn ghost" data-act="rotate-user" data-arg="${user.id}" type="button">${icon('key', 'ic ic-sm')}${t('تعویض کلید', 'ROTATE KEYS')}</button>
+      </div>
+    </div>
+
+    <div class="u-sec">
+      <p class="kicker">${icon('link')}${t('تحویل و دسترسی', 'DELIVERY & ACCESS')}</p>
+      <div class="u-key"><span>${t('شناسه', 'ID')}</span><code>${esc(user.id)}</code></div>
+      <div class="u-key"><span>${t('توکن اشتراک', 'SUB TOKEN')}</span><code>${esc(user.subToken || '—')}</code></div>
+      <div class="u-key"><span>${t('آدرس اشتراک', 'SUBSCRIPTION')}</span><code>${esc(user.subUrl || '—')}</code></div>
+      <div class="u-key"><span>${t('صفحهٔ کاربر', 'USER PAGE')}</span><code>${esc(user.portalUrl || '—')}</code></div>
+      <div class="u-key"><span>${t('آخرین فعالیت', 'LAST SEEN')}</span><code>${user.lastSeen ? new Date(user.lastSeen).toISOString().slice(0, 16).replace('T', ' ') : '—'}</code></div>
+      <div class="u-key"><span>${t('ساخته شده', 'CREATED')}</span><code>${fmtDate(user.createdAt)}</code></div>
+      <div class="actions">
+        <button class="btn sm-btn" data-act="show-links" data-arg="${user.id}" type="button">${icon('link', 'ic ic-sm')}${t('همهٔ لینک‌ها و QR', 'ALL LINKS & QR')}</button>
+        ${user.subUrl ? `<button class="btn sm-btn ghost" data-act="copy" data-arg="${esc(user.subUrl)}" type="button">${icon('copy', 'ic ic-sm')}${t('کپی اشتراک', 'COPY SUB')}</button>` : ''}
+        ${user.portalUrl ? `<button class="btn sm-btn ghost" data-act="open" data-arg="${esc(user.portalUrl)}" type="button">${icon('external', 'ic ic-sm')}${t('صفحهٔ کاربر', 'USER PAGE')}</button>` : ''}
+      </div>
+    </div>
+
+    <div class="u-sec">
+      <p class="kicker">${icon('alert')}${t('وضعیت و حذف', 'STATUS & REMOVAL')}</p>
+      <div class="actions" style="margin-top:0">
+        <button class="btn sm-btn ghost" data-act="toggle-user" data-arg="${user.id}" data-value="${user.enabled ? '0' : '1'}" type="button">
+          ${icon(user.enabled ? 'ban' : 'check', 'ic ic-sm')}${user.enabled ? t('غیرفعال کردن دسترسی', 'DISABLE ACCESS') : t('فعال کردن دسترسی', 'ENABLE ACCESS')}
+        </button>
+        <button class="btn sm-btn danger" data-act="del-user" data-arg="${user.id}" type="button">${icon('trash', 'ic ic-sm')}${t('حذف کاربر', 'DELETE USER')}</button>
+        <button class="btn sm-btn ghost" data-act="modal-close" type="button">${t('بستن', 'CLOSE')}</button>
+      </div>
+      ${user.disabledReason ? `<p class="hint">${t('دلیل توقف:', 'Stopped because:')} <span class="mono">${esc(user.disabledReason)}</span></p>` : ''}
+    </div>`, true);
 }
 
 const LINK_ORDER = ['vless:reality', 'vless:ws', 'trojan:ws', 'vless:xhttp', 'vless:httpupgrade', 'trojan:tcp', 'vless:tcp', 'vmess:ws', 'shadowsocks', 'anytls', 'shadowtls', 'hysteria2', 'tuic', 'wireguard'];
@@ -1148,9 +1297,9 @@ function renderTelegram() {
           <li class="chk">${icon('info', 'ic ic-sm')}${t('رمزنگاری MTProto بین کلاینت و سرور تلگرام سرتاسری است؛ پروکسی فقط ترافیک را عبور می‌دهد.', 'MTProto encryption stays end-to-end between client and Telegram; the proxy only forwards.')}</li>
           <li class="chk">${icon('key', 'ic ic-sm')}${t('سکرت MTProto فقط یک بار نمایش داده می‌شود؛ در صورت لو رفتن، سکرت تازه بسازید.', 'Regenerate the MTProto secret if it ever leaks — old links stop working instantly.')}</li>
           <li class="chk">${icon('trace-dash', 'ic ic-sm')}${t('SOCKS5 و HTTP هر دو نام کاربری/گذرواژه دارند و روی همان پورت مالتی‌پلکس سرو می‌شوند.', 'SOCKS5 and HTTP both require credentials and share the multiplexed port.')}</li>
-          <li class="chk">${icon('alert', 'ic ic-sm')}${t('ریلوی آزاد نیست: پهنای‌باند و ساعت مصرف رایگان محدود است؛ پروکسی تلگرام را برای حلقهٔ کوچک استفاده کنید.', 'Railway is not unlimited: free-plan hours and egress are capped — keep the Telegram proxy for a small circle.')}</li>
+          <li class="chk">${icon('alert', 'ic ic-sm')}${t('پهنای‌باند سرور محدود است؛ برای بیشترین پایداری، هر پروکسی را برای جمع محدودی استفاده کنید.', 'Server bandwidth is finite — keep each proxy for a limited circle to stay stable.')}</li>
         </ul>
-        ${freeStrip(t('لینک‌های پروکسی تلگرام هم رایگان‌اند؛ فروش آن‌ها تخلف است.', 'Telegram proxy links built here are free too — selling them is a violation.'), '')}
+        ${freeStrip()}
       </div>
     </div>`;
   $$('[data-qr]').forEach((el) => qrInto(el, el.dataset.qr));
@@ -1357,7 +1506,7 @@ function hostsAlertHtml() {
 function updateBannerHtml() {
   const u = S.update;
   const cur = (S.state && S.state.app && S.state.app.version) || '';
-  const repo = 'https://github.com/youdidking/NightLine-Railway';
+  const repo = (S.state && S.state.app && S.state.app.repo) || 'https://github.com/Aral-Dev';
 
   if (!u) {
     return `
@@ -1438,7 +1587,7 @@ function renderSettings() {
   if (!S.update && !S.updateBusy) {
     S.updateBusy = true;
     api('/api/update').then((u) => { S.update = u; refreshUpdateCard(); })
-      .catch(() => { S.update = { ok: false, error: 'offline', repo: 'https://github.com/youdidking/NightLine-Railway' }; refreshUpdateCard(); })
+      .catch(() => { S.update = { ok: false, error: 'offline', repo: 'https://github.com/Aral-Dev' }; refreshUpdateCard(); })
       .finally(() => { S.updateBusy = false; });
   }
   $('#pane-settings').innerHTML = `
@@ -1479,13 +1628,16 @@ function renderSettings() {
 
     <div class="cols">
       <div class="card">
-        <p class="kicker">${icon('github', 'ic ic-brand')}${t('درباره و مخزن پروژه', 'ABOUT & REPOSITORY')}</p>
-        <div class="stack-sm">
-          <a class="repo-chip" href="https://github.com/youdidking/NightLine-Railway" target="_blank" rel="noopener">
-            <svg class="ic ic-sm ic-brand"><use href="#i-github"/></svg>youdidking/NightLine-Railway
-          </a>
+        <p class="kicker">${icon('info', 'ic ic-sm')}${t('درباره و پشتیبانی', 'ABOUT & SUPPORT')}</p>
+        <div class="facts-grid">
+          <div class="fact"><span>${t('نسخه', 'VERSION')}</span><b class="mono">v${esc(st.app.version)}</b></div>
+          <div class="fact"><span>${t('محیط', 'RUNTIME')}</span><b class="mono">${st.facts.isRailway ? 'railway' : 'local'}</b></div>
         </div>
-        <p class="hint">${t('نسخهٔ نصب‌شده: ' + st.app.version + ' · پنل رایگان است و فروش آن ممنوع.', 'Installed version: ' + st.app.version + ' · free panel, never for sale.')}</p>
+        <div class="stack-sm" style="margin-top:10px">
+          ${WM_LINKS.map((l) => `<a class="repo-chip" href="${l.href}" target="_blank" rel="noopener">
+            <svg class="ic ic-sm${BRAND_ICONS.has(l.ic) ? ' ic-brand' : ''}"><use href="#i-${l.ic}"/></svg>${l.label}</a>`).join('')}
+        </div>
+        <p class="hint">${t('پشتیبانی، کانال رسمی و گروه پرسش و پاسخ از همین آدرس‌ها در دسترس است.', 'Support, the official channel and the discussion group are reachable from these addresses.')}</p>
       </div>
 
       <div class="card">
@@ -1522,7 +1674,7 @@ function renderSettings() {
           <label class="chk"><input type="checkbox" id="s-core-lazy" ${st.settings.cores.singbox.lazy ? 'checked' : ''}>
             ${t('sing-box فقط وقتی اینباند دارد', 'Start sing-box only when it has inbounds')}</label>
           <label class="chk"><input type="checkbox" id="s-lowmem" ${st.settings.lowMemory ? 'checked' : ''}>
-            ${t('حالت کم‌مصرف (پلن رایگان)', 'Low-memory mode (free plan)')}</label>
+            ${t('حالت کم‌مصرف', 'Low-memory mode')}</label>
         </div>
         <div class="actions ${''}">
           <button class="btn sm-btn primary" data-act="save-cores" type="button">${icon('save', 'ic ic-sm')}${t('ذخیره', 'SAVE')}</button>
@@ -1660,9 +1812,10 @@ async function onAction(act, arg, el) {
         ipLimit: Number($('#nu-ip')?.value || 0),
         note: $('#nu-note')?.value || '',
       };
+      closeModal();
       return withState(async () => {
         const res = await api('/api/users', { method: 'POST', body });
-        toast('user created');
+        toast(tt('کاربر ساخته شد.', 'User created.'));
         return res;
       });
     }
@@ -1676,6 +1829,29 @@ async function onAction(act, arg, el) {
     case 'del-user':
       if (!confirm('delete user?')) return;
       return withState(() => api(`/api/users/${arg}`, { method: 'DELETE' }));
+    case 'user-new':
+      return openUserNew();
+    case 'edit-user':
+      return openUserEdit(arg);
+    case 'save-user': {
+      const body = {};
+      const name = $('#ue-name')?.value;
+      if (name !== undefined) body.name = name;
+      const note = $('#ue-note')?.value;
+      if (note !== undefined) body.note = note;
+      const quota = $('#ue-quota')?.value;
+      if (quota !== undefined && String(quota).trim() !== '') body.quotaGb = Number(quota);
+      const days = $('#ue-days')?.value;
+      if (days !== undefined && String(days).trim() !== '') body.days = Number(days);
+      const ipLimit = $('#ue-ip')?.value;
+      if (ipLimit !== undefined) body.ipLimit = Number(ipLimit);
+      closeModal();
+      return withState(async () => {
+        const res = await api(`/api/users/${arg}`, { method: 'PATCH', body });
+        toast(tt('کاربر ذخیره شد.', 'User saved.'));
+        return res;
+      });
+    }
     case 'show-links':
       return showUserLinks(arg);
     case 'toggle-mtproto':
@@ -1844,7 +2020,7 @@ async function onAction(act, arg, el) {
       try {
         S.update = await api('/api/update?force=1');
       } catch (err) {
-        S.update = { ok: false, error: err.message, repo: 'https://github.com/youdidking/NightLine-Railway' };
+        S.update = { ok: false, error: err.message, repo: (S.state && S.state.app && S.state.app.repo) || 'https://github.com/Aral-Dev' };
       } finally {
         S.updateBusy = false;
       }
@@ -1993,6 +2169,17 @@ document.addEventListener('click', (ev) => {
   onAction(act, el.dataset.arg, el);
 });
 
+document.addEventListener('input', (ev) => {
+  if (ev.target.id !== 'usr-search') return;
+  S.userQuery = ev.target.value;
+  renderUsers();
+  const box = $('#usr-search');
+  if (box) {
+    box.focus();
+    box.setSelectionRange(box.value.length, box.value.length);
+  }
+});
+
 document.addEventListener('change', (ev) => {
   if (ev.target.id === 'rl-pick') {
     const box = $('#rl-link');
@@ -2021,7 +2208,7 @@ function showAuth() {
   $('#auth-kicker-en').textContent = needsSetup ? 'CREATE OPERATOR' : 'OPERATOR SIGN-IN';
   $('#auth-title').innerHTML = needsSetup
     ? t('رمز و نام کاربری مدیر را تعیین کنید', 'Choose the operator credentials')
-    : t('به ایستگاه نایت‌لاین خوش آمدید', 'Welcome back to NightLine');
+    : t('ورود به پنل Aral', 'Sign in to Aral');
   $('#auth-submit-fa').textContent = needsSetup ? 'ساخت پنل' : 'ورود به پنل';
   $('#auth-submit-en').textContent = needsSetup ? 'CREATE PANEL' : 'ENTER PANEL';
   $('#auth-env').textContent = (S.boot.facts.isRailway ? 'RAILWAY' : 'LOCAL') + ' · ' + (S.boot.app.version || '');
@@ -2199,6 +2386,7 @@ function renderAll() {
     checkUpdateQuiet();
     S.updateTimer = setInterval(checkUpdateQuiet, 30 * 60 * 1000);
   }
+  setPageTitle(S.tab);
   renderStatusBar();
   renderNav();
   $$('.tab-pane').forEach((pane) => { pane.hidden = pane.dataset.pane !== S.tab; });
@@ -2214,7 +2402,7 @@ async function loadState() {
 }
 
 async function boot() {
-  document.title = 'NIGHTLINE · RAILWAY — FREE & NOT FOR SALE';
+  document.title = 'Aral — Control Panel';
   applyTheme(localStorage.getItem(THEME_KEY) || 'dark');
   applyLang(localStorage.getItem(LANG_KEY) || 'fa');
 

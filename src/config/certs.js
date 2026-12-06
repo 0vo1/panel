@@ -12,16 +12,16 @@ const CERT_DIR = path.join(STATE_DIR, 'certs');
 
 export function ensureCerts() {
   fs.mkdirSync(CERT_DIR, { recursive: true });
-  const certPath = path.join(CERT_DIR, 'nightline-cert.pem');
-  const keyPath = path.join(CERT_DIR, 'nightline-key.pem');
+  const certPath = path.join(CERT_DIR, 'aral-cert.pem');
+  const keyPath = path.join(CERT_DIR, 'aral-key.pem');
   if (!fs.existsSync(certPath) || !fs.existsSync(keyPath)) {
     try {
       execFileSync('openssl', [
         'req', '-x509', '-newkey', 'ec',
         '-pkeyopt', 'ec_paramgen_curve:prime256v1',
         '-nodes', '-days', '3650',
-        '-subj', '/CN=nightline.railway',
-        '-addext', 'subjectAltName=DNS:nightline.railway,DNS:localhost,IP:127.0.0.1',
+        '-subj', '/CN=aral.panel',
+        '-addext', 'subjectAltName=DNS:aral.panel,DNS:localhost,IP:127.0.0.1',
         '-keyout', keyPath, '-out', certPath,
       ], { stdio: 'pipe' });
     } catch (err) {
@@ -40,7 +40,7 @@ export function ensureCerts() {
  */
 export function certPin() {
   try {
-    const certPath = path.join(CERT_DIR, 'nightline-cert.pem');
+    const certPath = path.join(CERT_DIR, 'aral-cert.pem');
     if (!fs.existsSync(certPath)) return '';
     const pem = fs.readFileSync(certPath, 'utf8');
     const b64 = pem.replace(/-----[^-]+-----/g, '').replace(/\s+/g, '');

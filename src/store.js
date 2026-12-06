@@ -1,5 +1,5 @@
 /**
- * NIGHTLINE · Railway Edition — persistent store
+ * Aral — persistent store
  *
  * A single JSON document (no database) written atomically to the mounted
  * volume, exactly like the Cloudflare edition keeps everything in one KV
@@ -48,8 +48,8 @@ function defaults() {
       tcpPort: 0,
       theme: 'dark',
       lang: 'fa',
-      brand: 'NIGHTLINE',
-      tag: 'Railway',
+      brand: 'Aral',
+      tag: '',
       subPath: 'sub',
       publicStatus: true,
       autoRestartCores: true,
@@ -94,6 +94,9 @@ function migrate(raw) {
   out.settings = {
     ...base.settings,
     ...(raw.settings || {}),
+    // the brand is owned by the panel, not by a stored wold value
+    brand: base.settings.brand,
+    tag: base.settings.tag,
     telegram: {
       ...base.settings.telegram,
       ...((raw.settings && raw.settings.telegram) || {}),
@@ -139,6 +142,12 @@ export function normalizeUser(input) {
 
 export function load() {
   ensureDirs();
+  // One-time import of the pre-rename data file, so an existing deployment
+  // keeps its users, keys and settings after the panel was renamed.
+  try {
+    const legacy = path.join(DATA_DIR, 'nightline.json');
+    if (!fs.existsSync(DATA_FILE) && fs.existsSync(legacy)) fs.copyFileSync(legacy, DATA_FILE);
+  } catch { /* ignore */ }
   try {
     const raw = fs.readFileSync(DATA_FILE, 'utf8');
     doc = migrate(JSON.parse(raw));
@@ -186,7 +195,7 @@ export function writeNow() {
   saving = true;
   try {
     ensureDirs();
-    const tmp = path.join(DATA_DIR, `.nightline.${process.pid}.tmp`);
+    const tmp = path.join(DATA_DIR, `.aral.${process.pid}.tmp`);
     fs.writeFileSync(tmp, JSON.stringify(doc, null, 1));
     fs.renameSync(tmp, DATA_FILE);
   } catch (err) {

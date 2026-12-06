@@ -18,13 +18,13 @@ import path from 'node:path';
 import { DATA_DIR, ROOT, APP } from './env.js';
 
 const run = promisify(execFile);
-const REPO = 'youdidking/NightLine-Railway';
+const REPO = 'Aral-Dev/panel';
 const API = `https://api.github.com/repos/${REPO}/releases/latest`;
 const TARBALL_FALLBACK = `https://codeload.github.com/${REPO}/tar.gz/refs/heads/main`;
-const UA = `NightLine-Railway/${APP.version} (+https://github.com/${REPO})`;
+const UA = `Aral/${APP.version} (+https://github.com/${REPO})`;
 
 /** Which top-level paths an update is allowed to overwrite. */
-const CODE_PATHS = ['src', 'public', 'docs', 'assets', 'scripts', 'installer', 'README.md', 'Dockerfile', 'railway.json', 'package.json', 'LICENSE'];
+const CODE_PATHS = ['src', 'public', 'docs', 'scripts', 'installer', 'README.md', 'Dockerfile', 'railway.json', 'package.json', 'LICENSE'];
 
 let cache = { at: 0, value: null };
 const CACHE_MS = 5 * 60 * 1000;
@@ -220,7 +220,7 @@ export async function applyUpdate({ onLog = () => {} } = {}) {
   const source = path.join(stage, root);
   if (!existsSync(path.join(source, 'src', 'index.js'))) {
     rmSync(stage, { recursive: true, force: true });
-    throw new Error('release archive is not a NightLine build');
+    throw new Error('release archive is not an Aral build');
   }
 
   let version = APP.version;

@@ -1,5 +1,5 @@
 /**
- * NIGHTLINE · Railway — easy setup & Iran network advisor.
+ * Aral — easy setup & Iran network advisor.
  *
  * Everything in here is *advice*, not magic: it inspects the deployment
  * (Railway facts, cores, enabled inbounds), explains what is likely to work on
@@ -84,7 +84,7 @@ export const PROFILES = [
       'vless-reality': { dest: 'www.microsoft.com:443', sni: 'www.microsoft.com', flow: 'xtls-rprx-vision' },
     },
     notesFa: [
-      'برای پلن رایگان ریلوی با ۵۱۲ مگابایت رم؛ فقط یک اینباند Xray بالا می‌آید.',
+      'کمترین مصرف حافظه؛ فقط یک اینباند Xray بالا می‌آید.',
       'بقیهٔ روش‌ها خاموش می‌شوند تا هستهٔ sing-box هم اجرا نشود.',
     ],
     notesEn: [

@@ -6,22 +6,22 @@
 import { buildUserLinks } from './links.js';
 import { certPin } from './config/certs.js';
 import { userTotal } from './store.js';
+import { WATERMARK } from './env.js';
 
-export const REPO_URL = 'https://github.com/youdidking/NightLine-Railway';
+export const REPO_URL = 'https://github.com/Aral-Dev';
 const REPO_URL_INLINE = REPO_URL;
 
+// HTTP header values are latin-1: the sticker lives in the file bodies, the
+// header carries the plain panel name.
 const SUB_HEADERS = {
-  'profile-title': 'NIGHTLINE · FREE',
+  'profile-title': 'Aral',
   'profile-update-interval': '12',
   'profile-web-page-url': REPO_URL_INLINE,
 };
 
-export function headerSet(brand = 'NIGHTLINE') {
-  return { ...SUB_HEADERS, 'profile-title': `${brand} · FREE` };
+export function headerSet() {
+  return { ...SUB_HEADERS };
 }
-
-export const FREE_LINE = 'FREE & NOT FOR SALE — selling this service is prohibited';
-export const FREE_LINE_FA = 'رایگان است — فروش این سرویس ممنوع';
 
 /** Days left before the account expires (null when it never expires). */
 export function daysLeft(user) {
@@ -51,12 +51,10 @@ export function infoLine(doc, user) {
   const days = u.days === null ? 'never' : `${u.days} day(s) left`;
   const exp = u.expires || 'never';
   return [
-    `# NIGHTLINE · Railway · ${user.name}`,
+    `# ${WATERMARK} · ${user.name}`,
     `# credits ${quota} · remaining ${left}`,
     `# valid until ${exp} · ${days}`,
-    `# ${FREE_LINE}`,
-    `# ${FREE_LINE_FA}`,
-    `# source ${REPO_URL}`,
+    `# ${WATERMARK}`,
   ].join('\n');
 }
 
@@ -173,7 +171,7 @@ export function xrayJson(doc, user) {
   outbounds.push({ tag: 'direct', protocol: 'freedom', settings: {} });
   outbounds.push({ tag: 'block', protocol: 'blackhole', settings: {} });
   return {
-    remarks: `NIGHTLINE · Railway · ${user.name}`,
+    remarks: `${WATERMARK} · ${user.name}`,
     log: { loglevel: 'warning' },
     dns: {
       // DoH first: plain UDP:53 is hijacked by most Iranian ISPs
@@ -290,8 +288,6 @@ export function singboxJson(doc, user) {
     .map((l) => singboxOutbound(l, user, doc.settings || {}))
     .filter(Boolean);
   const tags = outbounds.map((o) => o.tag);
-  const sbsDns = singboxDns(route);
-  const ruleSets = singboxRuleSets(route);
   return {
     log: { level: 'warn', timestamp: true },
     dns: {
@@ -390,32 +386,17 @@ export function clashYaml(doc, user) {
   if (!names.length) lines.push('  []');
   lines.push('');
   lines.push('proxy-groups:');
-  lines.push('  - name: "NIGHTLINE"');
+  lines.push(`  - name: "${WATERMARK}"`);
   lines.push('    type: select');
   lines.push('    proxies:');
   for (const n of names) lines.push(`      - ${yamlStr(n)}`);
   if (!names.length) lines.push('      - DIRECT');
   lines.push('      - DIRECT');
   lines.push('');
-  const providers = clashProviders(route);
-  if (Object.keys(providers).length) {
-    lines.push('rule-providers:');
-    for (const [key, p] of Object.entries(providers)) {
-      lines.push(
-        `  ${key}:`,
-        `    type: ${p.type}`,
-        `    behavior: ${p.behavior}`,
-        `    format: ${p.format}`,
-        `    url: "${p.url}"`,
-        `    path: ${p.path}`,
-        `    interval: ${p.interval}`,
-      );
-    }
-    lines.push('');
-  }
+  // Client files stay deliberately simple: traffic leaves through the panel and
+  // blocking/ad rules run on the server, so no rule-provider download is needed.
   lines.push('rules:');
-  for (const rule of clashRules(route)) lines.push(`  - ${rule}`);
-  lines.push('  - MATCH,NIGHTLINE');
+  lines.push(`  - MATCH,${WATERMARK}`);
   return lines.join('\n') + '\n';
 }
 
